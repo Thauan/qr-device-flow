@@ -1,0 +1,46 @@
+# Render Blueprint: the demo API from examples/express-vanilla (Express + QR device flow).
+# Frontend (Next.js) goes to Vercel; see examples/nextjs-element.
+#
+# Create it in Render: New → Blueprint → select this repository.
+# After the first deploy, set PUBLIC_URL to the service URL shown by Render
+# (https://<name>.onrender.com), then redeploy. The QR code points to that URL.
+#
+# Node runtime (not Docker) because examples/express-vanilla/Dockerfile has several
+# stages and Render cannot select the "app" target, so it would build the Next.js stage.
+
+services:
+  - type: web
+    name: qr-device-flow-api
+    runtime: node
+    plan: free
+    region: ohio
+    healthCheckPath: /healthz
+    buildCommand: >-
+      npm install -g pnpm@9.15.9 &&
+      pnpm install --frozen-lockfile --filter qr-device-flow-example... &&
+      pnpm --filter @qr-device-flow/core
+      --filter @qr-device-flow/server
+      --filter @qr-device-flow/storage-redis
+      --filter @qr-device-flow/web
+      --filter @qr-device-flow/react-native
+      --filter @qr-device-flow/element
+      run build &&
+      pnpm --filter qr-device-flow-example run build:client
+    startCommand: cd examples/express-vanilla && pnpm run serve
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Set after the first deploy, to the URL Render shows for this service.
+      - key: PUBLIC_URL
+        sync: false
+      # Render terminates TLS in front of the app.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TTL_SECONDS
+        value: "120"
+      - key: VERIFICATION
+        value: number
