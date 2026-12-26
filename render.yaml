@@ -26,12 +26,12 @@ services:
       --filter @qr-device-flow/element
       run build &&
       pnpm --filter qr-device-flow-example run build:client
-    startCommand: cd examples/express-vanilla && pnpm run serve
+    # NODE_ENV is set here, not as a service variable: with NODE_ENV=production
+    # set during the build, pnpm skips devDependencies (tsdown) and the build fails.
+    startCommand: cd examples/express-vanilla && NODE_ENV=production pnpm run serve
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: NODE_ENV
-        value: production
       # Set after the first deploy, to the URL Render shows for this service.
       - key: PUBLIC_URL
         sync: false
