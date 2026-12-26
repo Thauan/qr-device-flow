@@ -15,7 +15,10 @@ services:
     plan: free
     region: ohio
     healthCheckPath: /healthz
+    # "unset NODE_ENV": if the variable exists in the service (Blueprint syncs do not
+    # remove variables dropped from this file), pnpm skips devDependencies and the build fails.
     buildCommand: >-
+      unset NODE_ENV &&
       npm install -g pnpm@9.15.9 &&
       pnpm install --frozen-lockfile --filter qr-device-flow-example... &&
       pnpm --filter @qr-device-flow/core
