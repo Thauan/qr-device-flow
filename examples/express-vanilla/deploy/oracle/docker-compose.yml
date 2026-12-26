@@ -1,0 +1,64 @@
+# Production-like stack for one VM (Oracle Cloud Always Free, Ampere A1 / arm64).
+#
+#   cp .env.example .env     # set DOMAIN
+#   docker compose up -d --build
+#
+# Only Caddy is exposed (80/443). The API and Redis stay on the internal network.
+# Build context is the repository root, as in the parent docker-compose.yml.
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  server:
+    image: qrdf-app:prod
+    build:
+      context: ../../..
+      dockerfile: examples/express-vanilla/Dockerfile
+      target: app
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      # Encoded in the QR code: the phone must be able to reach this URL.
+      PUBLIC_URL: "https://${DOMAIN}"
+      REDIS_URL: "redis://redis:6379"
+      # Default challenge lifetime (the library caps it at 600 s).
+      TTL_SECONDS: "120"
+      VERIFICATION: "number"
+      # Caddy is the one proxy in front of the server.
+      TRUST_PROXY: "1"
+      COOKIE_SECURE: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:
