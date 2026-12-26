@@ -1,0 +1,5 @@
+# Caddy obtains and renews the TLS certificate for DOMAIN automatically
+# (Let's Encrypt). Ports 80 and 443 must be open to the internet.
+{$DOMAIN} {
+	reverse_proxy server:3000
+}
