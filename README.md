@@ -134,7 +134,8 @@ pnpm typecheck      # verify types across the monorepo
 
 ### Live demo
 
-- **Web login:** https://qr-device-flow-api.onrender.com
+- **Web login (Express):** https://qr-device-flow-api.onrender.com
+- **Web login (Next.js, `<qr-device-login>`):** https://qr-device-flow-jy6mjykfk-thauans-projects-992e9913.vercel.app
 - **Phone (approval screen):** https://qr-device-flow-api.onrender.com/mobile.html
 
 Open the web login, then approve the request on the phone page with a user ID such as `alice`. The demo runs on a free Render instance, so the first request after a period of inactivity can take up to a minute to respond.
