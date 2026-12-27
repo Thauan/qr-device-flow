@@ -4,82 +4,138 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <title>QR Device Flow — Web login</title>
   <style>
-/* Visual style adapted from the CodePen "Phone Verification with OTP" by Abdelrhman Said
+/* Palette and dark-mode values adapted from the CodePen "Phone Verification with OTP" by Abdelrhman Said
    (MIT License), https://codepen.io/abdelrhmansaid/pen/JjJpxXb — see THIRD_PARTY_NOTICES.md */
   :root {
     --bg: #EAF5F6;
+    --bg-deep: #d6ebee;
     --card: #ffffff;
+    --well: #f3f9fa;
     --text: #093030;
-    --muted: #6b8080;
-    --subtle: #B5BAB8;
+    --muted: #5d7878;
+    --subtle: #9fb2b2;
+    --line: rgba(9, 48, 48, 0.08);
     --accent: #3DAFE1;
+    --accent-deep: #2592c4;
+    --accent-soft: rgba(61, 175, 225, 0.14);
     --ok: #15803d;
     --warn: #b45309;
     --err: #c2410c;
+    --shadow: 0 1px 2px rgba(9, 48, 48, 0.06), 0 18px 40px -18px rgba(9, 48, 48, 0.22);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0b1d1e; --card: #122a2b; --text: #EAF5F6; --muted: #9fb5b5; --subtle: #56706f;
-      --accent: #3DAFE1; --ok: #4ade80; --warn: #fbbf24; --err: #fb923c;
+      --bg: #0b1d1e; --bg-deep: #081617; --card: #122a2b; --well: #0f2324; --text: #EAF5F6;
+      --muted: #9fb5b5; --subtle: #56706f; --line: rgba(234, 245, 246, 0.08); --accent-soft: rgba(61, 175, 225, 0.18);
+      --accent: #3DAFE1; --accent-deep: #5cc0ea; --ok: #4ade80; --warn: #fbbf24; --err: #fb923c;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0b1d1e; --card: #122a2b; --text: #EAF5F6; --muted: #9fb5b5; --subtle: #56706f;
-    --accent: #3DAFE1; --ok: #4ade80; --warn: #fbbf24; --err: #fb923c;
+    --bg: #0b1d1e; --bg-deep: #081617; --card: #122a2b; --well: #0f2324; --text: #EAF5F6;
+    --muted: #9fb5b5; --subtle: #56706f; --line: rgba(234, 245, 246, 0.08); --accent-soft: rgba(61, 175, 225, 0.18);
+    --accent: #3DAFE1; --accent-deep: #5cc0ea; --ok: #4ade80; --warn: #fbbf24; --err: #fb923c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', system-ui, sans-serif; }
   body {
-    min-height: 100vh; display: grid; place-items: center; padding: 16px;
-    background-color: var(--bg); color: var(--text);
+    min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    -webkit-font-smoothing: antialiased;
   }
   [hidden] { display: none !important; }
   main {
-    width: 100%; max-width: 400px; padding: 40px 32px; text-align: center;
-    background-color: var(--card); border-radius: 25px;
+    width: 100%; max-width: 420px; padding: 32px 28px 28px; text-align: center;
+    background-color: var(--card); border: 1px solid var(--line);
+    border-radius: 24px; box-shadow: var(--shadow);
   }
-  @media (min-width: 480px) { main { padding: 50px; } }
-  h1 { font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-  .sub, .warning { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; text-align: left; }
-  input {
-    width: 100%; padding: 12px 14px; margin-bottom: 16px; font-size: 14px;
-    border: none; border-radius: 5px; background-color: var(--bg); color: var(--text);
+  @media (min-width: 480px) { main { padding: 40px 40px 32px; } }
+
+  .brand {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px;
+    font-size: 13px; font-weight: 600; color: var(--muted);
   }
-  input:focus { outline: none; box-shadow: 0 0 0 2px var(--accent); }
-  button {
-    font-weight: 600; cursor: pointer; border: none; border-radius: 10px;
-    padding: 12px 18px; color: #ffffff; background-color: var(--accent);
+  .brand::before {
+    content: ""; width: 18px; height: 18px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    box-shadow: inset 0 0 0 4px var(--card);
   }
-  button:disabled { opacity: 0.5; cursor: default; }
-  button.secondary { background: transparent; color: var(--err); box-shadow: inset 0 0 0 1px var(--subtle); }
-  footer { margin-top: 24px; font-size: 12px; color: var(--subtle); }
-  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
-  #qr { display: block; width: 220px; height: 220px; margin: 0 auto 16px; }
-  #user-code { font-family: ui-monospace, Menlo, monospace; font-size: 18px; letter-spacing: 0.15em; margin-bottom: 14px; }
-  /* The verification number reads like the OTP boxes in the original design. */
-  #verification-number { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  h1 { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 24px; }
+
+  /* The QR sits on a white well so it scans well in both themes. */
+  #qr {
+    display: block; width: 240px; height: 240px; margin: 0 auto 18px; padding: 10px;
+    background: #ffffff; border-radius: 18px; box-shadow: 0 0 0 1px var(--line), 0 8px 24px -12px rgba(9, 48, 48, 0.25);
+  }
+  #user-code {
+    display: inline-block; margin-bottom: 18px; padding: 7px 16px; border-radius: 999px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 500;
+    letter-spacing: 0.16em; color: var(--text); background-color: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #verification-number { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
   #verification-number strong {
-    display: inline-block; margin-left: 6px; padding: 6px 14px; border-radius: 5px;
-    font-size: 28px; letter-spacing: 0.4em; color: var(--text); background-color: var(--bg);
+    display: inline-block; margin-left: 8px; padding: 6px 14px; border-radius: 12px;
+    font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.3em;
+    color: var(--accent-deep); background-color: var(--accent-soft);
   }
-  #status { font-size: 14px; min-height: 1.5em; margin-bottom: 12px; color: var(--muted); }
+
+  #status {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 1.5em; margin-bottom: 14px; font-size: 14px; font-weight: 500; color: var(--muted);
+  }
+  #status::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor; opacity: 0.9; flex: none;
+  }
+  #status[data-state="loading"]::before, #status[data-state="pending"]::before {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.2; } }
   #status[data-state="scanned"] { color: var(--warn); }
   #status[data-state="approved"], #status[data-state="logged-in"] { color: var(--ok); }
   #status[data-state="denied"], #status[data-state="expired"], #status[data-state="approved-consumed"] { color: var(--err); }
-  #error { color: var(--err); font-size: 13px; margin-bottom: 12px; }
-  button#retry { background: transparent; color: var(--accent); }
+  #error {
+    color: var(--err); font-size: 13px; margin-bottom: 12px; padding: 10px 12px;
+    border-radius: 12px; background-color: color-mix(in srgb, var(--err) 10%, transparent);
+  }
+
+  button {
+    font-weight: 600; cursor: pointer; border: none; border-radius: 12px;
+    padding: 12px 20px; color: #ffffff; background-color: var(--accent);
+    transition: background-color 0.15s ease, transform 0.05s ease;
+  }
+  button:hover { background-color: var(--accent-deep); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, footer a:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button#retry { background: transparent; color: var(--accent-deep); box-shadow: inset 0 0 0 1px var(--line); }
+  button#retry:hover { background-color: var(--accent-soft); }
+
   pre#session {
-    text-align: left; font-size: 12px; overflow-x: auto; margin-top: 14px; padding: 12px;
-    border-radius: 10px; background-color: var(--bg);
+    text-align: left; font-size: 12px; line-height: 1.6; overflow-x: auto; margin-top: 16px; padding: 14px;
+    border-radius: 14px; background-color: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  footer {
+    margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
   }
   footer span { color: var(--text); font-weight: 600; }
+  footer a {
+    color: var(--accent-deep); text-decoration: none; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; background-color: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  footer a:hover { background-color: var(--accent-soft); }
   </style>
 </head>
 <body>
   <main>
+    <p class="brand">QR Device Flow</p>
     <h1>Sign in with your phone</h1>
     <p class="sub">Scan the code with your logged-in app.</p>
 
@@ -95,8 +151,8 @@
     <button id="retry" data-testid="retry" type="button" hidden>Try again</button>
     <pre id="session" data-testid="session" hidden></pre>
 
-    <footer>Transport: <span id="transport" data-testid="transport">…</span> ·
-      <a href="?transport=sse">SSE</a> · <a href="?transport=polling">polling</a>
+    <footer>Transport: <span id="transport" data-testid="transport">…</span>
+      <a href="?transport=sse">SSE</a> <a href="?transport=polling">polling</a>
     </footer>
   </main>
 

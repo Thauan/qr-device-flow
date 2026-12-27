@@ -67,7 +67,22 @@ export function LoginWidget() {
     { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 16, width: "100%" } },
     widget,
     error
-      ? createElement("p", { role: "alert", style: { color: "#b00020", margin: 0 } }, error)
+      ? createElement(
+          "p",
+          {
+            role: "alert",
+            style: {
+              margin: 0,
+              maxWidth: 420,
+              padding: "10px 14px",
+              borderRadius: 12,
+              fontSize: 13,
+              color: "var(--err, #c2410c)",
+              background: "color-mix(in srgb, currentColor 8%, transparent)",
+            },
+          },
+          error,
+        )
       : null,
     session
       ? createElement(
@@ -75,20 +90,51 @@ export function LoginWidget() {
           {
             style: {
               width: "100%",
-              maxWidth: 520,
-              background: "#fff",
-              borderRadius: 12,
-              padding: 16,
+              maxWidth: 420,
+              background: "var(--card)",
+              color: "var(--text)",
+              border: "1px solid var(--line)",
+              borderRadius: 24,
+              padding: "24px 28px",
               boxSizing: "border-box",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+              boxShadow: "var(--shadow)",
             },
           },
-          createElement("h2", { style: { fontSize: 16, margin: "0 0 8px" } }, "Session issued by the server"),
+          createElement(
+            "p",
+            {
+              style: {
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                margin: "0 0 12px",
+                fontSize: 13,
+                fontWeight: 600,
+                color: "var(--ok, #15803d)",
+              },
+            },
+            "Signed in",
+          ),
+          createElement(
+            "h2",
+            { style: { fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", margin: "0 0 14px" } },
+            "Session issued by the server",
+          ),
           createElement(
             "pre",
             {
               "data-testid": "session",
-              style: { margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-all", fontSize: 13 },
+              style: {
+                margin: 0,
+                padding: 14,
+                borderRadius: 14,
+                background: "var(--well)",
+                boxShadow: "inset 0 0 0 1px var(--line)",
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-all",
+                fontSize: 12,
+                lineHeight: 1.6,
+              },
             },
             JSON.stringify(session, null, 2),
           ),
